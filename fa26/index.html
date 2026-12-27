@@ -533,7 +533,7 @@
     { title: "Winners", grid: "winners", has: (a) => PLACE.test(a.award || "") },
     { title: "Outstanding Extensions", has: (a) => a.award === "Outstanding Extension", shuffles: true },
     { title: "Honorable Mentions", has: (a) => a.award === "Honorable Mention", shuffles: true },
-    { title: "More Apps", has: (a) => !a.award, shuffles: true },
+    { title: "More Great Apps", has: (a) => !a.award, shuffles: true },
   ];
   const root = document.getElementById("sections");
   const shufflable = [];  // [ul, its tiles]
