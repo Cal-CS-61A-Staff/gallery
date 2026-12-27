@@ -526,14 +526,14 @@
 
   document.getElementById("count").textContent = `${apps.length} apps`;
   
-  // The archive: the places in order, then each award's tiles in the order
-  // build.py gives them (awards.json), then every other app, shuffled.
-  // Shuffle reorders every section but the Winners.
+  // The archive: the places in order, then the Outstanding Extensions, the
+  // Honorable Mentions, and every other app, each section shuffled on load
+  // and again by Shuffle. The Winners always stay in order.
   const sections = [
     { title: "Winners", grid: "winners", has: (a) => PLACE.test(a.award || "") },
     { title: "Outstanding Extensions", has: (a) => a.award === "Outstanding Extension", shuffles: true },
     { title: "Honorable Mentions", has: (a) => a.award === "Honorable Mention", shuffles: true },
-    { title: "More Apps", has: (a) => !a.award, shuffles: true, shuffled: true },
+    { title: "More Apps", has: (a) => !a.award, shuffles: true },
   ];
   const root = document.getElementById("sections");
   const shufflable = [];  // [ul, its tiles]
@@ -549,7 +549,7 @@
     h2.append(s.title, count);
     const ul = document.createElement("ul");
     ul.className = s.grid ? `grid ${s.grid}` : "grid";
-    ul.replaceChildren(...(s.shuffled ? shuffle([...mine]) : mine));
+    ul.replaceChildren(...(s.shuffles ? shuffle([...mine]) : mine));
     if (s.shuffles) shufflable.push([ul, mine]);
     section.append(h2, ul);
     root.append(section);
