@@ -106,7 +106,6 @@
     font-weight: 650;
   }
   section.awards h2 .n { color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  section.awards h2 button { margin-left: auto; font-size: 14px; }
   .grid.winners { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   .tile.placed { border-color: rgba(253, 181, 21, 0.45); }
   .badge {
@@ -309,6 +308,10 @@
   <div class="actions">
     <span class="count" id="count"></span>
     
+    <button class="shuffle" id="shuffle" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+      Shuffle
+    </button>
     <a class="sponsor" href="https://cursor.com/" target="_blank" rel="noopener">Thank you SpaceXAI for sponsoring this project with <span>Cursor (Grok Build) Pro</span> access</a>
     
   </div>
@@ -525,13 +528,15 @@
   
   // The archive: the places in order, then each award's tiles in the order
   // build.py gives them (awards.json), then every other app, shuffled.
+  // Shuffle reorders every section but the Winners.
   const sections = [
     { title: "Winners", grid: "winners", has: (a) => PLACE.test(a.award || "") },
-    { title: "Outstanding Extensions", has: (a) => a.award === "Outstanding Extension" },
-    { title: "Honorable Mentions", has: (a) => a.award === "Honorable Mention" },
-    { title: "More Apps", has: (a) => !a.award, shuffle: true },
+    { title: "Outstanding Extensions", has: (a) => a.award === "Outstanding Extension", shuffles: true },
+    { title: "Honorable Mentions", has: (a) => a.award === "Honorable Mention", shuffles: true },
+    { title: "More Apps", has: (a) => !a.award, shuffles: true, shuffled: true },
   ];
   const root = document.getElementById("sections");
+  const shufflable = [];  // [ul, its tiles]
   for (const s of sections) {
     const mine = tiles.filter((t) => s.has(t.app));
     if (!mine.length) continue;
@@ -544,22 +549,18 @@
     h2.append(s.title, count);
     const ul = document.createElement("ul");
     ul.className = s.grid ? `grid ${s.grid}` : "grid";
-    if (s.shuffle) {
-      const button = document.createElement("button");
-      button.className = "shuffle";
-      button.type = "button";
-      button.innerHTML = SHUFFLE_ICON + "Shuffle";  // fixed markup, no data in it
-      button.addEventListener("click", () => {
-        const order = shuffle([...mine]);
-        ul.replaceChildren(...order);
-        flash(order);
-      });
-      h2.append(button);
-    }
-    ul.replaceChildren(...(s.shuffle ? shuffle([...mine]) : mine));
+    ul.replaceChildren(...(s.shuffled ? shuffle([...mine]) : mine));
+    if (s.shuffles) shufflable.push([ul, mine]);
     section.append(h2, ul);
     root.append(section);
   }
+  document.getElementById("shuffle").addEventListener("click", () => {
+    for (const [ul, mine] of shufflable) {
+      const order = shuffle([...mine]);
+      ul.replaceChildren(...order);
+      flash(order);
+    }
+  });
   // A link to a tile (#n224) scrolls to it once the tiles exist.
   const target = location.hash && document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView();
